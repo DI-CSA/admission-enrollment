@@ -223,6 +223,9 @@ async function validar(
       }
       const chave = resolverChaveReaproveitamento(cod, arquivosInscricao);
       if (!chave) {
+        console.error(
+          `[matricula/documentos] documento-inscricao-ausente: codDocumento ${cod}, numeroInscricao ${ctx.numeroInscricao}, idps ${ctx.idps}, idAreaOfertada ${ctx.idAreaOfertada} — nenhum arquivo correspondente em SPSARQUIVOSCANDIDATO/REAPROVEITAMENTO_DOCS_MATRICULA`,
+        );
         return {
           ok: false,
           erro: "documento-inscricao-ausente",
@@ -232,6 +235,9 @@ async function validar(
       }
       const baixado = await baixarArquivoDocumento(rmCookie, chave);
       if (!baixado) {
+        console.error(
+          `[matricula/documentos] download-falhou: codDocumento ${cod}, numeroInscricao ${ctx.numeroInscricao}, idps ${ctx.idps}, chave "${chave}" — ver log de baixarArquivoDocumento acima para o motivo`,
+        );
         return {
           ok: false,
           erro: "download-falhou",

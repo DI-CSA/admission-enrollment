@@ -110,12 +110,18 @@ export async function garantirSessaoNoIdps(
     tipoIdentificacao: sessao.credenciais.tipoIdentificacao,
   });
   if (r.logado && r.rmCookie) {
+    console.warn(
+      `[sessao] re-login OK: idps ${sessao.idps} -> ${idps}, codUsuarioPS ${r.codUsuarioPS}`,
+    );
     sessao.rmCookie = r.rmCookie;
     sessao.idps = idps;
     return r.rmCookie;
   }
   // Re-login falhou: mantém o cookie atual (a chamada provavelmente retornará a
   // mensagem de "não pertence ao usuário logado", tratada pela rota).
+  console.error(
+    `[sessao] re-login FALHOU: idps atual ${sessao.idps}, idps pedido ${idps}, codUsuarioPS ${sessao.codUsuarioPS} — mantendo cookie escopado ao idps ${sessao.idps}`,
+  );
   return sessao.rmCookie;
 }
 

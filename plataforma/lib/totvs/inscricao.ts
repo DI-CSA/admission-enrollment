@@ -1569,19 +1569,45 @@ export async function baixarArquivoDocumento(
     "CentralCandidato/v1/ApplicantFiles" +
     `?id=${encodeURIComponent(chave)}&query=${encodeURIComponent("")}`;
   const res = await rmFetch(path, { webapi: WEBAPI, cookie: rmCookie });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    const corpo = await res.text().catch(() => "");
+    console.error(
+      `[inscricao] baixarArquivoDocumento: ApplicantFiles respondeu ${res.status} para chave "${chave}" — corpo: ${corpo.slice(0, 500)}`,
+    );
+    return null;
+  }
 
-  const json = (await res.json().catch(() => null)) as unknown;
+  const textoResposta = await res.text().catch(() => "");
+  const json = ((): unknown => {
+    try {
+      return JSON.parse(textoResposta);
+    } catch (e) {
+      console.error(
+        `[inscricao] baixarArquivoDocumento: JSON inválido para chave "${chave}" — erro: ${String(e)}, corpo: ${textoResposta.slice(0, 500)}`,
+      );
+      return null;
+    }
+  })();
   const arr = Array.isArray((json as { data?: unknown })?.data)
     ? ((json as { data: unknown[] }).data as Array<Record<string, unknown>>)
     : Array.isArray(json)
       ? (json as Array<Record<string, unknown>>)
       : null;
   const primeiro = arr?.[0];
-  if (!primeiro) return null;
+  if (!primeiro) {
+    console.error(
+      `[inscricao] baixarArquivoDocumento: resposta sem item de dados para chave "${chave}" — JSON: ${textoResposta.slice(0, 500)}`,
+    );
+    return null;
+  }
 
   const base64 = (primeiro.file ?? primeiro.File) as string | undefined;
-  if (!base64 || String(base64).trim() === "") return null;
+  if (!base64 || String(base64).trim() === "") {
+    console.error(
+      `[inscricao] baixarArquivoDocumento: item sem conteúdo (file/File vazio) para chave "${chave}" — chaves presentes: ${Object.keys(primeiro).join(", ")}`,
+    );
+    return null;
+  }
   const fileName =
     (primeiro.fileName as string | undefined) ??
     (primeiro.FileName as string | undefined) ??
