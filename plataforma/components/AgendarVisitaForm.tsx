@@ -3,6 +3,12 @@
 import { useEffect, useState } from "react";
 import { formatarTelefone, telefoneValido } from "@/lib/telefone";
 import { rastrearEventoMeta } from "@/lib/marketing/meta-client";
+import { WHATSAPP_NUMERO } from "./WhatsAppFab";
+import WhatsAppIcon from "./icons/WhatsAppIcon";
+
+const WHATSAPP_MENSAGEM_VISITA =
+  "Olá! Gostaria de agendar uma visita ao Colégio Santo Agostinho (Leblon).";
+const WHATSAPP_HREF_VISITA = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(WHATSAPP_MENSAGEM_VISITA)}`;
 
 interface Slot {
   id: string;
@@ -242,9 +248,21 @@ export default function AgendarVisitaForm() {
       {carregando ? (
         <p className="mt-6 text-cinza-suave">Carregando horários…</p>
       ) : slots.length === 0 ? (
-        <p className="mt-6 rounded-xl bg-areia p-4 text-grafite">
-          Não há horários disponíveis no momento. Tente novamente em breve.
-        </p>
+        <div className="mt-6 flex flex-col items-center rounded-xl bg-areia p-4 text-center text-grafite">
+          <p>
+            No momento não há mais horários de visitação em grupo disponíveis,
+            mas você pode agendar sua visita diretamente pelo WhatsApp.
+          </p>
+          <a
+            href={WHATSAPP_HREF_VISITA}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 font-display text-sm font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-whatsapp-escuro motion-safe:hover:scale-[1.03]"
+          >
+            <WhatsAppIcon className="h-5 w-5" />
+            Agendar pelo WhatsApp
+          </a>
+        </div>
       ) : (
         <div className="mt-6 space-y-4">
           <label className="block">
