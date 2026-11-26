@@ -24,6 +24,11 @@ export function SeletorProcessos() {
               <span className="inline-flex w-fit rounded-full bg-csa-azul/5 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-csa-azul-claro">
                 {p.selo}
               </span>
+              <div className="mt-4 rounded-xl border-2 border-csa-vermelho bg-csa-vermelho/5 px-4 py-2 text-center text-sm font-bold uppercase tracking-wide text-csa-vermelho">
+                {p.chave === "fundamental1"
+                  ? "Inscrições abertas"
+                  : "Novo prazo: inscreva-se até 30/11/2026"}
+              </div>
               <h3 className="mt-4 font-display text-2xl font-semibold text-csa-azul">
                 {p.rotulo}
               </h3>
