@@ -21,6 +21,15 @@ export interface Processo {
   codColigada: number;
   codFilial: number;
   ps: number; // ← ID do Processo Seletivo de 2027 (CONFIRMAR no RM)
+  /**
+   * IDPS de TODOS os processos (um por série) que esse card representa, para
+   * o aviso de prazo dinâmico (ver obterPrazosInscricaoPorArea em
+   * lib/totvs/queries.ts): usa o MAIOR SPSAREAOFERTADA.DTTERMINOINSCRICAO
+   * entre eles — é o prazo por SÉRIE, que fecha antes do
+   * SPSPROCESSOSELETIVO.DTFIMINSCRICAO (prazo "guarda-chuva" do PS, bem mais
+   * largo e que NÃO reflete o prazo real de inscrição).
+   */
+  psGrupo: number[];
 }
 
 export const PORTAL_BASE =
@@ -43,9 +52,12 @@ export const PROCESSOS: Record<ChaveProcesso, Processo> = {
     codColigada: 1,
     codFilial: 1,
     // IDPS 210 — "CSA Leblon - Processo Seletivo 2027-1º Ano do Fundamental"
-    // (R$200; inscrições 01/07/2026→04/04/2027). Confirmado direto no CorporeRM.
+    // (R$200). SPSPROCESSOSELETIVO: 01/07/2026→04/04/2027 (prazo guarda-chuva
+    // do PS). SPSAREAOFERTADA (prazo real da série, confirmado dez/2026):
+    // DTTERMINOINSCRICAO = 29/01/2027. Confirmado direto no CorporeRM.
     // OBS: EXIBENOPORTAL='F' no RM — publicar o PS no portal antes de divulgar o link.
     ps: 210,
+    psGrupo: [210],
   },
   demais: {
     chave: "demais",
@@ -58,11 +70,14 @@ export const PROCESSOS: Record<ChaveProcesso, Processo> = {
     editalComplementar: "/editais/edital-complementar-2027-F2-M2.pdf",
     codColigada: 1,
     codFilial: 1,
-    // IDPS 212 — "F2-M2-2027" (2º Ano do Fundamental → 2ª Série do Ensino Médio;
-    // "demais séries"). STATUS='T'/EXIBENOPORTAL='T', R$200. Confirmado no
-    // CorporeRM (homolog). OBS: os IDs de PS mudam por ambiente — confirmar o
-    // IDPS de produção antes de divulgar o link.
+    // Card "demais séries" cobre 10 PS's separados, um por série (211=2º Ano
+    // do Fund. ... 220=2ª Série do EM) — NÃO é um PS combinado único. `ps:
+    // 212` (3º Ano) é só o ID "representante" usado no deep-link do card.
+    // SPSAREAOFERTADA de todos eles (confirmado dez/2026): DTTERMINOINSCRICAO
+    // = 16/12/2026 (idêntico nos 10 hoje). OBS: os IDs de PS mudam por
+    // ambiente — confirmar o IDPS de produção antes de divulgar o link.
     ps: 212,
+    psGrupo: [211, 212, 213, 214, 215, 216, 217, 218, 219, 220],
   },
 };
 

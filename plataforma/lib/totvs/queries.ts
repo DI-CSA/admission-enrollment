@@ -119,6 +119,37 @@ export async function listarProcessosSeletivos(
   }));
 }
 
+/**
+ * Prazo de inscrição por ÁREA (SPSAREAOFERTADA.DTTERMINOINSCRICAO) para um
+ * grupo de IDPS — é o prazo REAL por série, que pode fechar antes do
+ * SPSPROCESSOSELETIVO.DTFIMINSCRICAO (prazo "guarda-chuva" do PS inteiro, bem
+ * mais largo). Retorna o maior DTTERMINOINSCRICAO entre áreas ativas
+ * (STATUS='T') de cada IDPS pedido; `null` para IDPS sem área ativa.
+ */
+export async function obterPrazosInscricaoPorArea(
+  idpsList: number[],
+): Promise<Map<number, Date | null>> {
+  if (idpsList.length === 0) return new Map();
+  const params: Record<string, number> = { col: COD_COLIGADA };
+  const placeholders = idpsList.map((idps, i) => {
+    const chave = `idps${i}`;
+    params[chave] = idps;
+    return `@${chave}`;
+  });
+
+  const rows = await query<{ IDPS: number; DTTERMINOINSCRICAO: Date | null }>(
+    `SELECT IDPS, MAX(DTTERMINOINSCRICAO) AS DTTERMINOINSCRICAO
+     FROM SPSAREAOFERTADA
+     WHERE CODCOLIGADA = @col AND STATUS = 'T' AND IDPS IN (${placeholders.join(",")})
+     GROUP BY IDPS`,
+    params,
+  );
+
+  const mapa = new Map<number, Date | null>();
+  for (const r of rows) mapa.set(r.IDPS, r.DTTERMINOINSCRICAO);
+  return mapa;
+}
+
 /** Busca um processo seletivo específico por IDPS. */
 export async function obterProcessoSeletivo(
   idps: number,
